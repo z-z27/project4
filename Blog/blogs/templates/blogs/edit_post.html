@@ -1,0 +1,145 @@
+{% extends "blogs/base.html" %}
+
+{% block title %}编辑文章 - 我的博客{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // 实时字符计数
+    document.addEventListener('DOMContentLoaded', function() {
+        const textarea = document.getElementById('id_text');
+        const charCount = document.createElement('div');
+        charCount.className = 'form-text text-end mt-1';
+        charCount.innerHTML = '字符数: <span id="charCount">' + textarea.value.length + '</span>';
+        textarea.parentNode.appendChild(charCount);
+        
+        textarea.addEventListener('input', function() {
+            document.getElementById('charCount').textContent = this.value.length;
+        });
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- 编辑表单卡片 -->
+        <div class="card shadow-lg">
+            <div class="card-header bg-gradient-warning text-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0">
+                            <i class="bi bi-pencil"></i> 编辑文章
+                        </h4>
+                        <small>修改您的文章内容</small>
+                    </div>
+                    <div>
+                        <span class="badge bg-light text-dark">
+                            ID: {{ object.pk }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- 文章信息 -->
+                    <div class="alert alert-info mb-4">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <div>
+                                <small>文章创建于 {{ object.date_added|date:"Y年m月d日 H:i" }}</small>
+                                {% if object.owner %}
+                                <br><small>作者：{{ object.owner.username }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 标题输入 -->
+                    <div class="mb-4">
+                        <label for="id_title" class="form-label fw-bold">
+                            <i class="bi bi-type"></i> 文章标题
+                        </label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.title.errors %}
+                            <i class="bi bi-exclamation-circle"></i> {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- 内容输入 -->
+                    <div class="mb-4">
+                        <label for="id_text" class="form-label fw-bold">
+                            <i class="bi bi-journal-text"></i> 文章内容
+                        </label>
+                        {{ form.text }}
+                        {% if form.text.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.text.errors %}
+                            <i class="bi bi-exclamation-circle"></i> {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- 表单操作按钮 -->
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <div>
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> 取消编辑
+                            </a>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-save"></i> 保存更改
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="card-footer bg-light">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="bi bi-clock-history"></i> 最后编辑时间会自动更新
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <small class="text-muted">
+                            当前用户：{{ user.username }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%) !important;
+    }
+    #id_title, #id_text {
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+        padding: 1rem;
+        transition: all 0.3s;
+    }
+    #id_title:focus, #id_text:focus {
+        border-color: #f39c12;
+        box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.2);
+    }
+    #id_text {
+        min-height: 400px;
+        font-family: 'Segoe UI', 'SFMono-Regular', monospace;
+        line-height: 1.6;
+        resize: vertical;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends 'blogs/base.html' %}
+
+{% block title %}首页 - 技术博客{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 主要内容区 -->
+    <div class="col-lg-8">
+        <!-- 欢迎横幅 -->
+        <div class="blog-card mb-4">
+            <div class="card-body text-center py-5">
+                <h1 class="display-5 fw-bold mb-3">欢迎来到我的技术博客</h1>
+                <p class="lead mb-4">这里记录了我学习编程、解决问题的思考与心得。</p>
+                {% if not user.is_authenticated %}
+                <a href="{% url 'login' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> 登录并开始写作
+                </a>
+                {% else %}
+                <a href="{% url 'new_post' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-pencil-square"></i> 撰写新文章
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 文章列表 -->
+        <h2 class="article-title mb-4">📝 最新文章</h2>
+        
+        {% if posts %}
+            {% for post in posts %}
+            <div class="blog-card">
+                <div class="card-body">
+                    <h3 class="h4 mb-3">
+                        <a href="#" class="text-decoration-none text-dark">{{ post.title }}</a>
+                    </h3>
+                    
+                    <div class="article-content mb-3">
+                        {{ post.text|truncatechars:300 }}
+                        {% if post.text|length > 300 %}
+                        <a href="#" class="text-primary text-decoration-none">阅读更多 →</a>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="article-meta">
+                        <span>
+                            <i class="bi bi-calendar"></i>
+                            {{ post.date_added|date:"Y年m月d日" }}
+                        </span>
+                        <span>
+                            <i class="bi bi-clock"></i>
+                            {{ post.date_added|time:"H:i" }}
+                        </span>
+                        {% if post.owner %}
+                        <span>
+                            <i class="bi bi-person"></i>
+                            {{ post.owner.username }}
+                        </span>
+                        {% endif %}
+                        <span>
+                            <i class="bi bi-chat"></i>
+                            0 条评论
+                        </span>
+                    </div>
+                    
+                    {% if user == post.owner %}
+                    <div class="mt-3">
+                        <a href="{% url 'edit_post' post.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil"></i> 编辑
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- 没有文章时的展示 -->
+            <div class="blog-card text-center py-5">
+                <div class="card-body">
+                    <div class="mb-4">
+                        <i class="bi bi-journal-x text-muted" style="font-size: 4rem;"></i>
+                    </div>
+                    <h4 class="mb-3">还没有文章</h4>
+                    <p class="text-muted mb-4">这里还没有发布任何文章，快来创建第一篇吧！</p>
+                    
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'new_post' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> 创建第一篇文章
+                    </a>
+                    {% else %}
+                    <div class="d-flex flex-column gap-2 align-items-center">
+                        <p class="text-muted mb-2">登录后可以创建文章</p>
+                        <a href="{% url 'login' %}" class="btn btn-primary">
+                            <i class="bi bi-box-arrow-in-right"></i> 立即登录
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- 分页（如果有的话） -->
+        {% if posts.has_other_pages %}
+        <nav aria-label="文章分页" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if posts.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ posts.previous_page_number }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for num in posts.paginator.page_range %}
+                    {% if posts.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if posts.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ posts.next_page_number }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+    
+    <!-- 侧边栏 -->
+    <div class="col-lg-4">
+        <!-- 搜索框 -->
+        <div class="sidebar-widget mb-4">
+            <h5 class="widget-title">
+                <i class="bi bi-search"></i> 搜索文章
+            </h5>
+            <div class="input-group">
+                <input type="text" class="form-control" placeholder="输入关键词...">
+                <button class="btn btn-primary" type="button">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 分类统计 -->
+        <div class="sidebar-widget">
+            <h5 class="widget-title">
+                <i class="bi bi-bar-chart"></i> 博客统计
+            </h5>
+            <ul class="list-unstyled mb-0">
+                <li class="mb-2 d-flex justify-content-between">
+                    <span>文章总数：</span>
+                    <strong class="text-primary">{{ posts|length }}</strong>
+                </li>
+                <li class="mb-2 d-flex justify-content-between">
+                    <span>注册用户：</span>
+                    <strong class="text-primary">1</strong>
+                </li>
+                <li class="mb-2 d-flex justify-content-between">
+                    <span>最近更新：</span>
+                    <strong class="text-primary">今天</strong>
+                </li>
+                <li class="d-flex justify-content-between">
+                    <span>运行天数：</span>
+                    <strong class="text-primary">1</strong>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- 热门标签 -->
+        <div class="sidebar-widget">
+            <h5 class="widget-title">
+                <i class="bi bi-tags"></i> 热门标签
+            </h5>
+            <div class="tag-cloud">
+                <a href="#" class="tag">Python</a>
+                <a href="#" class="tag">Django</a>
+                <a href="#" class="tag">Web开发</a>
+                <a href="#" class="tag">数据库</a>
+                <a href="#" class="tag">算法</a>
+                <a href="#" class="tag">Linux</a>
+                <a href="#" class="tag">Docker</a>
+                <a href="#" class="tag">JavaScript</a>
+                <a href="#" class="tag">Bootstrap</a>
+                <a href="#" class="tag">网络安全</a>
+            </div>
+        </div>
+        
+        <!-- 最新评论 -->
+        <div class="sidebar-widget">
+            <h5 class="widget-title">
+                <i class="bi bi-chat-left-text"></i> 最新评论
+            </h5>
+            <div class="text-muted text-center py-3">
+                <i class="bi bi-chat-quote" style="font-size: 2rem;"></i>
+                <p class="mt-2 mb-0">暂无评论，快来抢沙发吧！</p>
+            </div>
+        </div>
+        
+        <!-- 关于作者 -->
+        <div class="sidebar-widget">
+            <h5 class="widget-title">
+                <i class="bi bi-person-circle"></i> 关于作者
+            </h5>
+            <p class="mb-0">
+                一个热爱编程的技术爱好者，喜欢分享学习心得和技术经验。
+                专注于Web开发和网络安全领域。
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

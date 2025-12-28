@@ -1,0 +1,138 @@
+
+{% extends "blogs/base.html" %}
+
+{% block title %}用户登录 - 我的博客{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <!-- 登录卡片 -->
+        <div class="card shadow-lg">
+            <div class="card-header bg-gradient-primary text-white text-center py-4">
+                <div class="mb-3">
+                    <i class="bi bi-person-circle" style="font-size: 3rem;"></i>
+                </div>
+                <h3 class="mb-0">用户登录</h3>
+                <p class="mb-0 opacity-75">欢迎回来，请登录您的账户</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        用户名或密码不正确，请重试。
+                    </div>
+                    {% endif %}
+                    
+                    <!-- 用户名输入 -->
+                    <div class="mb-4">
+                        <label for="username" class="form-label fw-bold">
+                            <i class="bi bi-person"></i> 用户名
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="bi bi-at"></i>
+                            </span>
+                            <input type="text" class="form-control form-control-lg" 
+                                   id="username" name="username" 
+                                   placeholder="请输入用户名" required
+                                   value="{% if form.username.value %}{{ form.username.value }}{% endif %}">
+                        </div>
+                        <div class="form-text">请输入您的用户名</div>
+                    </div>
+                    
+                    <!-- 密码输入 -->
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-bold">
+                            <i class="bi bi-key"></i> 密码
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input type="password" class="form-control form-control-lg" 
+                                   id="password" name="password" 
+                                   placeholder="请输入密码" required>
+                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">请输入您的密码</div>
+                    </div>
+                    
+                    <input type="hidden" name="next" value="{{ next }}">
+                    
+                    <!-- 提交按钮 -->
+                    <div class="d-grid gap-2 mb-3">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> 登录
+                        </button>
+                    </div>
+                    
+                    <!-- 测试账号提示 -->
+                    <div class="alert alert-info">
+                        <div class="d-flex align-items-start">
+                            <i class="bi bi-info-circle me-2 mt-1"></i>
+                            <div>
+                                <small class="fw-bold">测试账号（如果没有创建账号）：</small>
+                                <ul class="mb-0 mt-1">
+                                    <li><small>用户名: <code>admin</code></small></li>
+                                    <li><small>密码: <code>password123</code></small></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="card-footer text-center py-3">
+                <p class="mb-0">
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check"></i> 您的信息安全有保障
+                    </small>
+                </p>
+            </div>
+        </div>
+        
+        <!-- 返回链接 -->
+        <div class="text-center mt-4">
+            <a href="{% url 'home' %}" class="text-decoration-none text-muted">
+                <i class="bi bi-arrow-left"></i> 返回首页
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%) !important;
+    }
+    #togglePassword {
+        border-left: none;
+    }
+</style>
+
+<script>
+    // 显示/隐藏密码
+    document.addEventListener('DOMContentLoaded', function() {
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.innerHTML = type === 'password' ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+        });
+        
+        // 自动聚焦到用户名输入框
+        document.getElementById('username').focus();
+    });
+</script>
+{% endblock %}
+'@
+
+# 将内容写入文件
+$loginTemplate | Out-File -FilePath "blogs\templates\registration\login.html" -Encoding UTF8

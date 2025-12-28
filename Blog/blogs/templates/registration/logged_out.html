@@ -1,0 +1,25 @@
+{% extends 'blogs/base.html' %}
+
+{% block title %}已退出登录{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <div class="card shadow mx-auto" style="max-width: 500px;">
+        <div class="card-body p-5">
+            <div class="mb-4">
+                <i class="bi bi-check-circle text-success" style="font-size: 4rem;"></i>
+            </div>
+            <h2 class="mb-3">已成功退出登录</h2>
+            <p class="text-muted mb-4">您已安全退出您的账户。</p>
+            <div class="d-grid gap-2">
+                <a href="{% url 'login' %}" class="btn btn-primary">
+                    <i class="bi bi-box-arrow-in-right"></i> 重新登录
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-house"></i> 返回首页
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

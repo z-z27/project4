@@ -1,0 +1,162 @@
+
+{% extends "blogs/base.html" %}
+
+{% block title %}创建新文章 - 我的博客{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // 实时字符计数
+    document.addEventListener('DOMContentLoaded', function() {
+        const textarea = document.getElementById('id_text');
+        const charCount = document.createElement('div');
+        charCount.className = 'form-text text-end mt-1';
+        charCount.innerHTML = '字符数: <span id="charCount">0</span>';
+        textarea.parentNode.appendChild(charCount);
+        
+        function updateCharCount() {
+            const count = textarea.value.length;
+            document.getElementById('charCount').textContent = count;
+        }
+        
+        textarea.addEventListener('input', updateCharCount);
+        updateCharCount(); // 初始计数
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <!-- 表单卡片 -->
+        <div class="card shadow-lg">
+            <div class="card-header bg-gradient-primary text-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0">
+                            <i class="bi bi-pencil-square"></i> 创建新文章
+                        </h4>
+                        <small>分享您的想法和知识</small>
+                    </div>
+                    <div>
+                        <a href="{% url 'home' %}" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-arrow-left"></i> 返回
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- 标题输入 -->
+                    <div class="mb-4">
+                        <label for="id_title" class="form-label fw-bold">
+                            <i class="bi bi-type"></i> 文章标题
+                        </label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.title.errors %}
+                            <i class="bi bi-exclamation-circle"></i> {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">请为您的文章起一个清晰、吸引人的标题</div>
+                    </div>
+                    
+                    <!-- 内容输入 -->
+                    <div class="mb-4">
+                        <label for="id_text" class="form-label fw-bold">
+                            <i class="bi bi-journal-text"></i> 文章内容
+                        </label>
+                        {{ form.text }}
+                        {% if form.text.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.text.errors %}
+                            <i class="bi bi-exclamation-circle"></i> {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text">
+                            支持Markdown格式，您可以：
+                            <ul class="mb-1">
+                                <li>使用 **粗体** 和 *斜体*</li>
+                                <li>创建列表和标题</li>
+                                <li>插入代码块</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- 表单操作按钮 -->
+                    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+                        <div>
+                            <button type="reset" class="btn btn-outline-secondary">
+                                <i class="bi bi-eraser"></i> 清空内容
+                            </button>
+                        </div>
+                        <div>
+                            <a href="{% url 'home' %}" class="btn btn-secondary me-2">
+                                <i class="bi bi-x-circle"></i> 取消
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-circle"></i> 发布文章
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="card-footer bg-light">
+                <div class="row">
+                    <div class="col-md-6">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i> 文章发布后可以随时编辑
+                        </small>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <small class="text-muted">
+                            作者：{{ user.username }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%) !important;
+    }
+    #id_title {
+        font-size: 1.3rem;
+        padding: 1rem;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        transition: all 0.3s;
+    }
+    #id_title:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+    #id_text {
+        min-height: 400px;
+        font-family: 'Segoe UI', 'SFMono-Regular', monospace;
+        line-height: 1.6;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        padding: 1.2rem;
+        resize: vertical;
+        transition: all 0.3s;
+    }
+    #id_text:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+</style>
+{% endblock %}
+'@
+
+# 将内容写入文件
+$newPostTemplate | Out-File -FilePath "blogs\templates\blogs\new_post.html" -Encoding UTF8
